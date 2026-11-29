@@ -1,0 +1,10 @@
+<div class="grid gap-4 md:grid-cols-2">
+    <div><label class="block text-sm font-medium">Select book</label><select name="book_id" required class="mt-1 w-full rounded border-slate-300"><option value="">Choose a book</option>@foreach($books as $book)<option value="{{ $book->id }}" @selected(old('book_id', $borrowing->book_id) == $book->id)>{{ $book->title }} ({{ $book->copies_available }} available)</option>@endforeach</select></div>
+    <div><label class="block text-sm font-medium">Borrower name</label><input name="borrower_name" value="{{ old('borrower_name', $borrowing->borrower_name) }}" required class="mt-1 w-full rounded border-slate-300"></div>
+    <div><label class="block text-sm font-medium">Borrower email</label><input type="email" name="borrower_email" value="{{ old('borrower_email', $borrowing->borrower_email) }}" class="mt-1 w-full rounded border-slate-300"></div>
+    <div><label class="block text-sm font-medium">Borrow date</label><input type="date" name="borrow_date" value="{{ old('borrow_date', optional($borrowing->borrow_date)->format('Y-m-d') ?? now()->format('Y-m-d')) }}" required class="mt-1 w-full rounded border-slate-300"></div>
+    <div><label class="block text-sm font-medium">Due date</label><input type="date" name="due_date" value="{{ old('due_date', optional($borrowing->due_date)->format('Y-m-d') ?? now()->addDays(14)->format('Y-m-d')) }}" required class="mt-1 w-full rounded border-slate-300"></div>
+    <div><label class="block text-sm font-medium">Status</label><select name="status" class="mt-1 w-full rounded border-slate-300"><option value="Borrowed" @selected(old('status', $borrowing->status ?? 'Borrowed') === 'Borrowed')>Borrowed</option><option value="Returned" @selected(old('status', $borrowing->status) === 'Returned')>Returned</option></select></div>
+</div>
+<p class="mt-3 text-sm text-slate-500">When status is set to Returned, the system records today's date as the return date.</p>
+<div class="mt-6 flex gap-3"><button class="rounded bg-emerald-600 px-4 py-2 text-white">Save Borrowing</button><a href="{{ route('borrowings.index') }}" class="rounded bg-slate-200 px-4 py-2">Cancel</a></div>
