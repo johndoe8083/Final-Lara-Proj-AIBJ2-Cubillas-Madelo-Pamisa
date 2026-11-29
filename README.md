@@ -56,3 +56,22 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Demo Login Accounts
+
+The default demo accounts are configured in `.env` and are created by the database seeder:
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@library.test` | `password` |
+| Staff | `staff@library.test` | `password` |
+
+Change these values in `.env` before running `php artisan migrate --seed` if needed. The seeder hashes the passwords before saving them. These are development/demo credentials only.
+
+## Favicon
+
+The browser favicon is stored at `public/favicon.ico` (PNG source: `public/library-favicon.png`) and is linked from both the authenticated and guest layouts.
+
+## Environment Setup
+
+After extracting the project, copy `.env.example` to `.env` if `.env` is not present, then run `php artisan key:generate`. Update the MySQL database name/port in `.env` to match your XAMPP configuration.

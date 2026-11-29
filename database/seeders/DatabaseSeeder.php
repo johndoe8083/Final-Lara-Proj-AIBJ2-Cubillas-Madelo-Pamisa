@@ -13,13 +13,13 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::updateOrCreate(
-            ['email' => 'admin@library.test'],
-            ['name' => 'Library Admin', 'password' => Hash::make('password'), 'role' => 'Admin', 'email_verified_at' => now()]
+            ['email' => env('ADMIN_EMAIL', 'admin@library.test')],
+            ['name' => env('ADMIN_NAME', 'Library Admin'), 'password' => Hash::make(env('ADMIN_PASSWORD', 'password')), 'role' => 'Admin', 'email_verified_at' => now()]
         );
 
         User::updateOrCreate(
-            ['email' => 'staff@library.test'],
-            ['name' => 'Library Staff', 'password' => Hash::make('password'), 'role' => 'Staff', 'email_verified_at' => now()]
+            ['email' => env('STAFF_EMAIL', 'staff@library.test')],
+            ['name' => env('STAFF_NAME', 'Library Staff'), 'password' => Hash::make(env('STAFF_PASSWORD', 'password')), 'role' => 'Staff', 'email_verified_at' => now()]
         );
 
         $books = [
