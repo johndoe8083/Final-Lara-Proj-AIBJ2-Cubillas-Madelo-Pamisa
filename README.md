@@ -188,6 +188,9 @@ The Dashboard Module provides an overview of the Library Management System. It d
 
 <img width="1307" height="909" alt="Screenshot 2026-11-30 114630" src="https://github.com/user-attachments/assets/b3330800-7537-4ebf-86e8-7c62eaaa3f0e" />
 
+
+
+
 2. Book Management Module – Member 2
 
 Description:
@@ -195,6 +198,10 @@ Description:
 The Book Management Module allows users to manage the library's book records. It displays a list of registered books, including their titles, authors, ISBNs, and available copies. Users can add new books, view book details, edit existing records, and delete books when permitted. The search feature also allows users to find books using their title, author, or ISBN.
 
 <img width="1309" height="884" alt="Screenshot 2026-11-30 114650" src="https://github.com/user-attachments/assets/aef0b7a2-8bb4-4c4e-8c98-57833a59e3de" />
+
+
+
+
 
 3. Borrowing Transactions Module – Member 3
 
