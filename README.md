@@ -33,6 +33,12 @@ Install the following before setting up the project:
 - Node.js and npm
 - Git (optional, for cloning and contributing)
 
+## Entity Relationship Diagram (ERD)
+
+The following diagram illustrates the database structure of the Library Management System, including the Users, Books, and Borrowings entities and their relationships.
+
+<img width="1500" height="760" alt="ERD" src="https://github.com/user-attachments/assets/539b3cc6-d585-4a71-953a-d691260553c3" />
+
 ## Installation (Windows / XAMPP)
 
 1. Clone the repository or extract the project into your web-project folder.
@@ -155,3 +161,45 @@ Then open a Pull Request on GitHub from your feature branch into `main`. Review 
 - Do not commit your local `.env` file, passwords, or generated dependency folders such as `vendor` and `node_modules`.
 - Keep `.env.example` updated with variable names only; do not put real secrets in it.
 - The seeded sample borrowing dates are fixed so running the seeder repeatedly does not create a new set of duplicate sample records.
+
+## Default Login Accounts
+
+The Library Management System provides two default user accounts for testing purposes. These accounts are automatically created through the Laravel database seeder.
+
+### Admin Account
+- **Email:** admin@library.test
+- **Password:** password
+- **Role:** Admin
+
+### Staff Account
+- **Email:** staff@library.test
+- **Password:** password
+- **Role:** Staff
+
+**Note:** These accounts are intended for demonstration and testing purposes.
+
+System Screenshots
+
+1. Dashboard Module – Member 1
+
+Description:
+
+The Dashboard Module provides an overview of the Library Management System. It displays important library statistics, including the total number of book titles, currently borrowed books, overdue books, and returned books. It also features a borrowing activity chart that presents the number of borrowing records per month. The quick navigation section allows users to easily access the Book Management and Borrowing Records modules.
+
+<img width="1307" height="909" alt="Screenshot 2026-11-30 114630" src="https://github.com/user-attachments/assets/b3330800-7537-4ebf-86e8-7c62eaaa3f0e" />
+
+2. Book Management Module – Member 2
+
+Description:
+
+The Book Management Module allows users to manage the library's book records. It displays a list of registered books, including their titles, authors, ISBNs, and available copies. Users can add new books, view book details, edit existing records, and delete books when permitted. The search feature also allows users to find books using their title, author, or ISBN.
+
+<img width="1309" height="884" alt="Screenshot 2026-11-30 114650" src="https://github.com/user-attachments/assets/aef0b7a2-8bb4-4c4e-8c98-57833a59e3de" />
+
+3. Borrowing Transactions Module – Member 3
+
+Description:
+
+The Borrowing Transactions Module manages the records of books borrowed and returned by library borrowers. It displays the borrower's name, book title, borrowing date, due date, and borrowing status. Users can record new borrowing transactions, view transaction details, update existing records, and delete records when permitted. The search feature allows users to find borrowing records using the borrower's name or book title.
+
+<img width="1301" height="908" alt="Screenshot 2026-11-30 114703" src="https://github.com/user-attachments/assets/a7df61de-f1ef-46e9-a068-742456713934" />
