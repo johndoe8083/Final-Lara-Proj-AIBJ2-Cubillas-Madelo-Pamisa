@@ -1,11 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\Book;
-use App\Models\Borrowing;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
+use App\\Models\\Book;
+use App\\Models\\Borrowing;
+use Illuminate\\Database\\Eloquent\\ModelNotFoundException;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Validation\\Rule;
+use Illuminate\\Validation\\ValidationException;
 
 class BorrowingController extends Controller
 {
@@ -40,17 +43,25 @@ class BorrowingController extends Controller
             'status' => ['required', Rule::in(['Borrowed', 'Returned'])],
         ]);
 
-        $book = Book::findOrFail($validated['book_id']);
-        if ($validated['status'] === 'Borrowed' && $book->copies_available < 1) {
-            return back()->withInput()->withErrors(['book_id' => 'No available copies of this book.']);
-        }
+        DB::transaction(function () use ($validated) {
+            $book = Book::query()->lockForUpdate()->findOrFail($validated['book_id']);
 
-        $validated['return_date'] = $validated['status'] === 'Returned' ? now()->toDateString() : null;
-        $borrowing = Borrowing::create($validated);
+            if ($validated['status'] === 'Borrowed') {
+                if ($book->copies_available < 1) {
+                    throw ValidationException::withMessages([
+                        'book_id' => 'No available copies of this book.',
+                    ]);
+                }
 
-        if ($borrowing->status === 'Borrowed') {
-            $book->decrement('copies_available');
-        }
+                $book->decrement('copies_available');
+            }
+
+            $validated['return_date'] = $validated['status'] === 'Returned'
+                ? now()->toDateString()
+                : null;
+
+            Borrowing::create($validated);
+        });
 
         return redirect()->route('borrowings.index')->with('success', 'Borrowing record created.');
     }
@@ -78,32 +89,57 @@ class BorrowingController extends Controller
             'status' => ['required', Rule::in(['Borrowed', 'Returned'])],
         ]);
 
-        $oldBook = $borrowing->book;
-        $newBook = Book::findOrFail($validated['book_id']);
+        DB::transaction(function () use ($validated, $borrowing) {
+            $current = Borrowing::query()->lockForUpdate()->findOrFail($borrowing->id);
 
-        if ($borrowing->status === 'Borrowed' && $oldBook->id !== $newBook->id) {
-            $oldBook->increment('copies_available');
-        }
+            // Lock both books in a consistent order to reduce deadlock risk.
+            $bookIds = collect([$current->book_id, (int) $validated['book_id']])
+                ->unique()
+                ->sort()
+                ->values();
 
-        if ($validated['status'] === 'Borrowed' &&
-            ($borrowing->status !== 'Borrowed' || $oldBook->id !== $newBook->id) &&
-            $newBook->copies_available < 1) {
-            return back()->withInput()->withErrors(['book_id' => 'No available copies of this book.']);
-        }
+            $lockedBooks = Book::query()
+                ->whereIn('id', $bookIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
-        if ($validated['status'] === 'Borrowed' &&
-            ($borrowing->status !== 'Borrowed' || $oldBook->id !== $newBook->id)) {
-            $newBook->decrement('copies_available');
-        }
+            $oldBook = $lockedBooks->get($current->book_id);
+            $newBook = $lockedBooks->get((int) $validated['book_id']);
 
-        if ($validated['status'] === 'Returned' && $borrowing->status === 'Borrowed') {
-            $oldBook->increment('copies_available');
-        }
+            if (! $oldBook || ! $newBook) {
+                throw (new ModelNotFoundException())->setModel(Book::class);
+            }
 
-        $validated['return_date'] = $validated['status'] === 'Returned'
-            ? ($borrowing->return_date ?? now()->toDateString()) : null;
+            $wasBorrowed = $current->status === 'Borrowed';
+            $willBeBorrowed = $validated['status'] === 'Borrowed';
+            $bookChanged = (int) $current->book_id !== (int) $newBook->id;
 
-        $borrowing->update($validated);
+            $needsNewCopy = $willBeBorrowed && (! $wasBorrowed || $bookChanged);
+
+            // Check availability before returning the previous copy or saving changes.
+            if ($needsNewCopy && $newBook->copies_available < 1) {
+                throw ValidationException::withMessages([
+                    'book_id' => 'No available copies of the selected book.',
+                ]);
+            }
+
+            if ($wasBorrowed && (! $willBeBorrowed || $bookChanged)) {
+                $oldBook->increment('copies_available');
+            }
+
+            if ($needsNewCopy) {
+                $newBook->decrement('copies_available');
+            }
+
+            $validated['return_date'] = $willBeBorrowed
+                ? null
+                : ($current->return_date ?? now()->toDateString());
+
+            $current->update($validated);
+        });
+
         return redirect()->route('borrowings.index')->with('success', 'Borrowing record updated.');
     }
 
@@ -113,11 +149,17 @@ class BorrowingController extends Controller
             abort(403, 'Only Admin users can delete records.');
         }
 
-        if ($borrowing->status === 'Borrowed') {
-            $borrowing->book->increment('copies_available');
-        }
+        DB::transaction(function () use ($borrowing) {
+            $current = Borrowing::query()->lockForUpdate()->findOrFail($borrowing->id);
 
-        $borrowing->delete();
+            if ($current->status === 'Borrowed') {
+                $book = Book::query()->lockForUpdate()->findOrFail($current->book_id);
+                $book->increment('copies_available');
+            }
+
+            $current->delete();
+        });
+
         return redirect()->route('borrowings.index')->with('success', 'Borrowing record deleted.');
     }
 }
