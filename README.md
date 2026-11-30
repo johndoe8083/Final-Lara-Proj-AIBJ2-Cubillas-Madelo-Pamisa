@@ -33,6 +33,31 @@ Install the following before setting up the project:
 - Node.js and npm
 - Git (optional, for cloning and contributing)
 
+## Group Information
+
+**System Name:** Library Management System  
+**Course/Section:** BSIT – AIBJ2
+
+### Group Members
+
+| Member | Name | Assigned Module |
+|---|---|---|
+| Member 1 (Group Leader)     | Riel Jan Cubillas         | Authentication, Dashboard, and Integration     |
+| Member 2                    | Andre Koskie Madelo       | Book Management Module                         |
+| Member 3                    | Kenrussell Pamisa         | Borrowing Transactions Module                  |
+
+## Member Assignments and Git Branches
+
+| Member | Assigned Module | Branch Name |
+|---|---|---|
+| Member 1 – Cubillas           | Authentication, Dashboard, and Integration      | `dev-member1-Cubillas` |
+| Member 2 – Madelo             | Book Management                                 | `dev-member2-Madelo` |
+| Member 3 – Pamisa             | Borrowing Transactions                          | `dev-member3-Pamisa` |
+
+### Git Workflow
+
+Each member works on their assigned development branch. Changes are submitted through Pull Requests and reviewed by the Group Leader before merging into the `main` branch.
+
 ## Entity Relationship Diagram (ERD)
 
 The following diagram illustrates the database structure of the Library Management System, including the Users, Books, and Borrowings entities and their relationships.
