@@ -37,7 +37,7 @@ Install the following before setting up the project:
 
 The following diagram illustrates the database structure of the Library Management System, including the Users, Books, and Borrowings entities and their relationships.
 
-<img width="1500" height="760" alt="ERD" src="https://github.com/user-attachments/assets/539b3cc6-d585-4a71-953a-d691260553c3" />
+<img width="619" height="674" alt="Screenshot 2026-11-30 202458" src="https://github.com/user-attachments/assets/e553163d-d0e3-432a-b121-f05b045666c8" />
 
 ## Installation (Windows / XAMPP)
 
