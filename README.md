@@ -184,7 +184,7 @@ php artisan serve
 
 Open http://127.0.0.1:8000 in your browser. During frontend development, `npm.cmd run dev` can be used in a separate terminal instead of `npm.cmd run build`.
 
-## Demo Login Accounts
+7. Start the Laravel development server.
 
 The default values in `.env.example` are:
 

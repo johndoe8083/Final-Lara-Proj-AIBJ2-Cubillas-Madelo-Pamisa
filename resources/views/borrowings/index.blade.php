@@ -8,3 +8,8 @@
 @empty<tr><td colspan="8" class="p-6 text-center text-slate-500">No borrowing records found.</td></tr>@endforelse
 </tbody></table></div><div class="mt-4">{{ $borrowings->links() }}</div>
 @endsection
+@php
+    $isOverdue = $borrowing->status !== 'Returned'
+        && $borrowing->due_date->isPast()
+        && !$borrowing->due_date->isToday();
+@endphp
