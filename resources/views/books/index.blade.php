@@ -12,11 +12,11 @@
 </form>
 <div class="overflow-x-auto rounded-xl bg-white shadow-sm">
 <table class="w-full text-left text-sm">
-<thead class="bg-slate-50"><tr><th class="p-3">Title</th><th class="p-3">Author</th><th class="p-3">ISBN</th><th class="p-3">Available</th><th class="p-3">Actions</th></tr></thead>
+<thead class="bg-slate-50"><tr><th class="p-3">Title</th><th class="p-3">Author</th><th class="p-3">ISBN</th><th class="p-3">Copies available</th><th class="p-3">Actions</th></tr></thead>
 <tbody>
 @forelse ($books as $book)
 <tr class="border-t">
-<td class="p-3 font-medium">{{ $book->title }}</td><td class="p-3">{{ $book->author }}</td><td class="p-3">{{ $book->isbn }}</td><td class="p-3">{{ $book->copies_available }} / {{ $book->copies_total }}</td>
+<td class="p-3 font-medium">{{ $book->title }}</td><td class="p-3">{{ $book->author }}</td><td class="p-3">{{ $book->isbn }}</td><td class="p-3">{{ $book->copies()->where('status', 'Available')->count() }} / {{ $book->copies_total }}</td>
 <td class="p-3"><div class="flex flex-wrap gap-2">
 <a class="text-indigo-600" href="{{ route('books.show', $book) }}">View</a>
 <a class="text-amber-600" href="{{ route('books.edit', $book) }}">Edit</a>

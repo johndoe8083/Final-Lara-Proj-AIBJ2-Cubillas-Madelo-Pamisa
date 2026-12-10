@@ -24,69 +24,72 @@ class DatabaseSeeder extends Seeder
         );
 
         $books = [
-            ['title'=>'Noli Me Tangere','author'=>'Jose Rizal','isbn'=>'9789710000001','category'=>'Literature','publisher'=>'Classic Books','publication_year'=>1887,'copies_total'=>5],
-            ['title'=>'El Filibusterismo','author'=>'Jose Rizal','isbn'=>'9789710000002','category'=>'Literature','publisher'=>'Classic Books','publication_year'=>1891,'copies_total'=>4],
-            ['title'=>'The Little Prince','author'=>'Antoine de Saint-Exupery','isbn'=>'9780156012195','category'=>'Fiction','publisher'=>'Reynal & Hitchcock','publication_year'=>1943,'copies_total'=>3],
-            ['title'=>'Pride and Prejudice','author'=>'Jane Austen','isbn'=>'9780141439518','category'=>'Romance','publisher'=>'Penguin','publication_year'=>1813,'copies_total'=>4],
-            ['title'=>'The Hobbit','author'=>'J.R.R. Tolkien','isbn'=>'9780547928227','category'=>'Fantasy','publisher'=>'Houghton Mifflin','publication_year'=>1937,'copies_total'=>6],
-            ['title'=>'Clean Code','author'=>'Robert C. Martin','isbn'=>'9780132350884','category'=>'Technology','publisher'=>'Prentice Hall','publication_year'=>2008,'copies_total'=>2],
-            ['title'=>'Introduction to Algorithms','author'=>'Thomas H. Cormen','isbn'=>'9780262046305','category'=>'Technology','publisher'=>'MIT Press','publication_year'=>2022,'copies_total'=>2],
-            ['title'=>'The Great Gatsby','author'=>'F. Scott Fitzgerald','isbn'=>'9780743273565','category'=>'Fiction','publisher'=>'Scribner','publication_year'=>1925,'copies_total'=>3],
-            ['title'=>'To Kill a Mockingbird','author'=>'Harper Lee','isbn'=>'9780061120084','category'=>'Fiction','publisher'=>'J.B. Lippincott','publication_year'=>1960,'copies_total'=>4],
-            ['title'=>'Atomic Habits','author'=>'James Clear','isbn'=>'9780735211292','category'=>'Self-help','publisher'=>'Avery','publication_year'=>2018,'copies_total'=>5],
+            ['title' => 'Noli Me Tangere', 'author' => 'Jose Rizal', 'isbn' => '9789710000001', 'category' => 'Literature', 'publisher' => 'Classic Books', 'publication_year' => 1887, 'copies_total' => 5],
+            ['title' => 'El Filibusterismo', 'author' => 'Jose Rizal', 'isbn' => '9789710000002', 'category' => 'Literature', 'publisher' => 'Classic Books', 'publication_year' => 1891, 'copies_total' => 4],
+            ['title' => 'The Little Prince', 'author' => 'Antoine de Saint-Exupery', 'isbn' => '9780156012195', 'category' => 'Fiction', 'publisher' => 'Reynal & Hitchcock', 'publication_year' => 1943, 'copies_total' => 3],
+            ['title' => 'Pride and Prejudice', 'author' => 'Jane Austen', 'isbn' => '9780141439518', 'category' => 'Romance', 'publisher' => 'Penguin', 'publication_year' => 1813, 'copies_total' => 4],
+            ['title' => 'The Hobbit', 'author' => 'J.R.R. Tolkien', 'isbn' => '9780547928227', 'category' => 'Fantasy', 'publisher' => 'Houghton Mifflin', 'publication_year' => 1937, 'copies_total' => 6],
+            ['title' => 'Clean Code', 'author' => 'Robert C. Martin', 'isbn' => '9780132350884', 'category' => 'Technology', 'publisher' => 'Prentice Hall', 'publication_year' => 2008, 'copies_total' => 2],
+            ['title' => 'Introduction to Algorithms', 'author' => 'Thomas H. Cormen', 'isbn' => '9780262046305', 'category' => 'Technology', 'publisher' => 'MIT Press', 'publication_year' => 2022, 'copies_total' => 2],
+            ['title' => 'The Great Gatsby', 'author' => 'F. Scott Fitzgerald', 'isbn' => '9780743273565', 'category' => 'Fiction', 'publisher' => 'Scribner', 'publication_year' => 1925, 'copies_total' => 3],
+            ['title' => 'To Kill a Mockingbird', 'author' => 'Harper Lee', 'isbn' => '9780061120084', 'category' => 'Fiction', 'publisher' => 'J.B. Lippincott', 'publication_year' => 1960, 'copies_total' => 4],
+            ['title' => 'Atomic Habits', 'author' => 'James Clear', 'isbn' => '9780735211292', 'category' => 'Self-help', 'publisher' => 'Avery', 'publication_year' => 2018, 'copies_total' => 5],
         ];
 
         foreach ($books as $data) {
-            Book::updateOrCreate(
-                ['isbn' => $data['isbn']],
-                $data + ['copies_available' => $data['copies_total']]
-            );
+            Book::updateOrCreate(['isbn' => $data['isbn']], $data + ['copies_available' => $data['copies_total']]);
         }
 
-        // Stable sample dates and emails make this seeder safe to run more than once.
+        // Fixed demo identities make the borrowing seed repeatable (no duplicates on reseed).
         $sampleBorrowings = [
-            ['isbn'=>'9789710000001','name'=>'Juan Dela Cruz','email'=>'juan@example.test','borrow_date'=>'2026-11-15','due_date'=>'2026-12-15','status'=>'Borrowed'],
-            ['isbn'=>'9789710000002','name'=>'Maria Santos','email'=>'maria@example.test','borrow_date'=>'2026-11-16','due_date'=>'2026-12-16','status'=>'Borrowed'],
-            ['isbn'=>'9780156012195','name'=>'Pedro Reyes','email'=>'pedro@example.test','borrow_date'=>'2026-11-17','due_date'=>'2026-12-17','status'=>'Borrowed'],
-            ['isbn'=>'9780141439518','name'=>'Ana Garcia','email'=>'ana@example.test','borrow_date'=>'2026-11-18','due_date'=>'2026-11-25','status'=>'Returned'],
-            ['isbn'=>'9780547928227','name'=>'Jose Cruz','email'=>'jose@example.test','borrow_date'=>'2026-11-19','due_date'=>'2026-12-19','status'=>'Borrowed'],
-            ['isbn'=>'9780132350884','name'=>'Liza Mendoza','email'=>'liza@example.test','borrow_date'=>'2026-11-20','due_date'=>'2026-11-27','status'=>'Returned'],
-            ['isbn'=>'9780262046305','name'=>'Carlo Lim','email'=>'carlo@example.test','borrow_date'=>'2026-11-21','due_date'=>'2026-12-21','status'=>'Borrowed'],
-            ['isbn'=>'9780743273565','name'=>'Bea Torres','email'=>'bea@example.test','borrow_date'=>'2026-11-22','due_date'=>'2026-11-29','status'=>'Returned'],
-            ['isbn'=>'9780061120084','name'=>'Mark Flores','email'=>'mark@example.test','borrow_date'=>'2026-11-23','due_date'=>'2026-12-23','status'=>'Borrowed'],
-            ['isbn'=>'9780735211292','name'=>'Ella Ramos','email'=>'ella@example.test','borrow_date'=>'2026-11-24','due_date'=>'2026-12-01','status'=>'Returned'],
+            ['email' => 'juan.delacruz@example.test', 'name' => 'Juan Dela Cruz', 'isbn' => '9789710000001', 'days_ago' => 2, 'loan_days' => 14, 'status' => 'Borrowed'],
+            ['email' => 'maria.santos@example.test', 'name' => 'Maria Santos', 'isbn' => '9789710000002', 'days_ago' => 5, 'loan_days' => 14, 'status' => 'Borrowed'],
+            ['email' => 'pedro.reyes@example.test', 'name' => 'Pedro Reyes', 'isbn' => '9780156012195', 'days_ago' => 3, 'loan_days' => 14, 'status' => 'Borrowed'],
+            ['email' => 'ana.garcia@example.test', 'name' => 'Ana Garcia', 'isbn' => '9780141439518', 'days_ago' => 20, 'loan_days' => 14, 'status' => 'Returned'],
+            ['email' => 'miguel.torres@example.test', 'name' => 'Miguel Torres', 'isbn' => '9780547928227', 'days_ago' => 1, 'loan_days' => 14, 'status' => 'Borrowed'],
+            ['email' => 'sofia.mendoza@example.test', 'name' => 'Sofia Mendoza', 'isbn' => '9780132350884', 'days_ago' => 7, 'loan_days' => 14, 'status' => 'Borrowed'],
+            ['email' => 'carlos.ramos@example.test', 'name' => 'Carlos Ramos', 'isbn' => '9780262046305', 'days_ago' => 18, 'loan_days' => 14, 'status' => 'Returned'],
+            ['email' => 'lia.cruz@example.test', 'name' => 'Lia Cruz', 'isbn' => '9780743273565', 'days_ago' => 4, 'loan_days' => 14, 'status' => 'Borrowed'],
+            ['email' => 'noah.flores@example.test', 'name' => 'Noah Flores', 'isbn' => '9780061120084', 'days_ago' => 9, 'loan_days' => 14, 'status' => 'Borrowed'],
+            ['email' => 'ella.bautista@example.test', 'name' => 'Ella Bautista', 'isbn' => '9780735211292', 'days_ago' => 25, 'loan_days' => 14, 'status' => 'Returned'],
         ];
 
         DB::transaction(function () use ($sampleBorrowings) {
-            foreach ($sampleBorrowings as $sample) {
-                $book = Book::where('isbn', $sample['isbn'])->firstOrFail();
+            $admin = User::where('role', 'Admin')->first();
+            $staff = User::where('role', 'Staff')->first();
+            // Reset the demo copy statuses before rebuilding the repeatable sample transactions.
+            DB::table('book_copies')->update(['status' => 'Available']);
+            Borrowing::where('borrower_email', 'juan@example.test')->where('borrower_name', 'Juan Dela Cruz')->delete();
 
-                Borrowing::updateOrCreate(
+            foreach ($sampleBorrowings as $index => $sample) {
+                $book = Book::where('isbn', $sample['isbn'])->firstOrFail();
+                $borrowDate = now()->subDays($sample['days_ago'])->startOfDay();
+                $copy = $book->copies()->where('status', 'Available')->orderBy('id')->firstOrFail();
+                $record = Borrowing::updateOrCreate(
+                    ['borrower_email' => $sample['email']],
                     [
-                        'borrower_email' => $sample['email'],
                         'book_id' => $book->id,
-                        'borrow_date' => $sample['borrow_date'],
-                    ],
-                    [
+                        'book_copy_id' => $copy->id,
+                        'created_by' => $staff?->id ?? $admin?->id,
+                        'acknowledged_by' => $sample['status'] === 'Returned' ? ($staff?->id ?? $admin?->id) : null,
                         'borrower_name' => $sample['name'],
-                        'due_date' => $sample['due_date'],
+                        'borrower_email' => $sample['email'],
+                        'borrower_contact_number' => '09' . str_pad((string)(170000000 + $index), 9, '0', STR_PAD_LEFT),
+                        'borrow_date' => $borrowDate->toDateString(),
+                        'due_date' => $borrowDate->copy()->addDays($sample['loan_days'])->toDateString(),
+                        'return_date' => $sample['status'] === 'Returned' ? $borrowDate->copy()->addDays(7)->toDateString() : null,
+                        'returned_by' => $sample['status'] === 'Returned' ? $sample['name'] : null,
                         'status' => $sample['status'],
-                        'return_date' => $sample['status'] === 'Returned' ? $sample['due_date'] : null,
                     ]
                 );
+                if ($sample['status'] === 'Borrowed') {
+                    $copy->update(['status' => 'Borrowed']);
+                }
             }
 
-            // Recalculate instead of decrementing during each seed run. This keeps
-            // inventory accurate and prevents duplicate stock deductions.
-            Book::query()->each(function (Book $book) {
-                $activeBorrowings = $book->borrowings()
-                    ->where('status', 'Borrowed')
-                    ->count();
-
-                $book->update([
-                    'copies_available' => max(0, $book->copies_total - $activeBorrowings),
-                ]);
-            });
+            foreach (Book::all() as $book) {
+                $book->update(['copies_total' => $book->copies()->count(), 'copies_available' => $book->copies()->where('status', 'Available')->count()]);
+            }
         });
     }
 }
