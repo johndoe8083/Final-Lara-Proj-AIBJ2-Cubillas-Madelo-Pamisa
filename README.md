@@ -54,47 +54,18 @@ The system is designed for a small library. Admin and Staff users sign in to acc
 
 ## Database Design / ERD
 
-The system currently uses three main entities: `users`, `books`, and `borrowings`.
+<img width="3985" height="8192" alt="Library Borrowing Data Model-2026-12-08-041311" src="https://github.com/user-attachments/assets/fc977962-2618-4b65-8752-e6146aa269d4" />
 
-```mermaid
-erDiagram
-    USERS {
-        bigint id PK
-        string name
-        string email UK
-        string password
-        string role
-    }
-    BOOKS {
-        bigint id PK
-        string title
-        string author
-        string isbn UK
-        string category
-        string publisher
-        smallint publication_year
-        int copies_total
-        int copies_available
-    }
-    BORROWINGS {
-        bigint id PK
-        bigint book_id FK
-        string borrower_name
-        string borrower_email
-        date borrow_date
-        date due_date
-        date return_date
-        enum status
-    }
-    BOOKS ||--o{ BORROWINGS : has
-```
+The database has six tables.
 
-- One book can have many borrowing records.
-- Each borrowing record belongs to one book.
-- Users authenticate to access the application. The current borrowing table stores borrower contact details directly and does not link a borrowing record to a user account.
+books is the main records table. It stores the title, author, unique ISBN, category, publisher, publication year, total copies, and available copies.
+book_copies stores one row for every physical copy of a book. Each copy has a unique serial number (for example BK-0001-0001) and a status of Available or Borrowed. One book has many copies.
+users stores the system accounts: name, unique email, contact number, password, and role (Admin or Staff).
 
-The ERD image is included at [`docs/ERD.png`](docs/ERD.png). Keep this image synchronized with any future database schema changes.
+borrowings is the transaction table. It stores the borrower's name, email, and contact number, the borrow date, due date, actual return date, who physically returned the book, and the status. It has foreign keys to books (book_id), book_copies (book_copy_id), and three to users: user_id (the borrower's account), created_by (who recorded the loan), and acknowledged_by (who confirmed the return).
+sessions keeps login sessions and belongs to a user. password_reset_tokens supports password resets and has no foreign keys.
 
+Relationships: one book has many copies; one book appears in many borrowings; one copy can be lent many times; and one user can be linked to many borrowings, as borrower, creator, or acknowledger. due_date is the expected deadline, while return_date is the actual date the book came back.
 ## Requirements by Member
 
 ### Member 1 – Authentication, Dashboard, and Integration
@@ -124,76 +95,101 @@ The ERD image is included at [`docs/ERD.png`](docs/ERD.png). Keep this image syn
 
 ## Installation Guide (Windows / XAMPP)
 
-### Prerequisites
+## Project Setup and Installation Guide
 
-Install PHP 8.3+, Composer, Node.js/npm, and XAMPP (Apache and MySQL/MariaDB). Make sure the PHP extensions required by Laravel and Composer are enabled.
+The setup process prepares the Library Management System for local development and testing. It involves installing the required dependencies, configuring the environment, connecting the application to the database, and preparing the frontend assets.
 
-### 1. Get the project
+Follow these steps to run the project:
 
-Clone the repository or extract the project ZIP. Open the project root in VS Code or a terminal.
+### 1. Install Composer Dependencies
 
-```powershell
-cd C:\xampp\htdocs\LibraryManagementSystem
-```
-
-### 2. Install dependencies
-
-```powershell
+```bash
 composer install
-npm.cmd install
 ```
 
-### 3. Configure the environment
+This command installs the PHP packages required by Laravel and the application.
 
-If `.env` does not exist, copy the example file:
+### 2. Configure the Environment File
+
+Create a `.env` file by copying the provided example:
+
+```bash
+cp .env.example .env
+```
+
+On Windows PowerShell, you can use:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Create a MySQL database named `library_management` in phpMyAdmin (or use the database name you configure). Open `.env` and check `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` against your local XAMPP settings. The supplied example uses port `3308`; change it if your MySQL server uses another port.
+The `.env` file contains the application's local configuration, including database connection settings. Update the database name, username, password, and port to match your local MySQL configuration.
 
-Generate the application key:
+### 3. Generate the Application Key
 
-```powershell
+```bash
 php artisan key:generate
 ```
 
-### 4. Create tables and demo data
+This command generates the application encryption key required by Laravel to protect session data and other encrypted information.
 
-For a **new development database** where you are allowed to erase existing tables and data:
+### 4. Run Database Migrations and Seeders
 
-```powershell
-php artisan migrate:fresh --seed
-```
-
-If you already have data you need to preserve, use:
-
-```powershell
+```bash
 php artisan migrate --seed
 ```
 
-The seeder creates the demo Admin and Staff accounts, 10 sample books, and 10 sample borrowing records. It also recalculates available book copies from active borrowing records.
+This command creates the required database tables using Laravel migrations and inserts the initial sample data through the database seeder, including demo accounts and sample library records.
 
-### 5. Build frontend assets and run the application
+### 5. Install Node.js Dependencies
 
-```powershell
-npm.cmd run build
+```bash
+npm install
+```
+
+This command installs the JavaScript packages required by the application's frontend and Vite development tools.
+
+### 6. Start the Frontend Development Server
+
+```bash
+npm run dev
+```
+
+This command starts the Vite development server, which processes and serves the frontend assets while the application is being developed.
+
+### 7. Start the Laravel Development Server
+
+```bash
 php artisan serve
 ```
 
-Open http://127.0.0.1:8000 in your browser. During frontend development, `npm.cmd run dev` can be used in a separate terminal instead of `npm.cmd run build`.
+After starting the servers, open the local application address provided by Laravel, normally:
 
-7. Start the Laravel development server.
+`http://127.0.0.1:8000`
 
-The default values in `.env.example` are:
+## Default Admin and Staff Login Accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@library.test` | `password` |
-| Staff | `staff@library.test` | `password` |
+The Library Management System provides two default user accounts for testing and demonstration purposes. These accounts are automatically created when the Laravel database seeder is executed using `php artisan migrate --seed` or `php artisan db:seed`.
 
-These are local classroom/demo credentials only. The seeder reads `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `STAFF_EMAIL`, and `STAFF_PASSWORD` from `.env`. Change them before sharing or deploying the application. Never commit your real `.env` file.
+### Admin Account
+
+| Field | Details |
+|---|---|
+| Role | Admin |
+| Email | `admin@library.test` |
+| Password | `password` |
+
+The Admin account has administrative privileges, including the ability to manage records and delete book and borrowing records.
+
+### Staff Account
+
+| Field | Details |
+|---|---|
+| Role | Staff |
+| Email | `staff@library.test` |
+| Password | `password` |
+
+The Staff account can access the system's main modules and perform permitted book and borrowing management operations but cannot delete records.
 
 ## User Guide
 
@@ -214,18 +210,24 @@ These are local classroom/demo credentials only. The seeder reads `ADMIN_EMAIL`,
 
 ## Screenshots
 
+Dashboard (Member 1 – Cubillas)
+
+<img width="1307" height="909" alt="Screenshot 2026-11-30 114630" src="https://github.com/user-attachments/assets/9e395484-6282-4328-80d9-20f62346abd8" />
+
+The dashboard is the landing page after login. The top bar shows the shared navigation (Dashboard, Books, Borrowings), the signed-in user with their role, and a Log out button. Four summary cards show total book titles (10), currently borrowed (7), overdue (0), and returned (3). The Chart.js bar chart shows the number of borrowing records per month in 2026, and the Quick navigation panel links straight to the Book and Borrowing modules.
 The final project instructions require screenshots of each module. Add genuine screenshots captured from the running application to `docs/screenshots/` and update this list before submission:
 
-- `login.png` – Login page
-- `dashboard.png` – Dashboard summary cards and chart
-- `books-index.png` – Book list, search, and pagination
-- `books-create.png` – Add book form
-- `books-show.png` – Book details
-- `borrowings-index.png` – Borrowing list
-- `borrowings-create.png` – New borrowing form with book dropdown
-- `borrowings-show.png` – Borrowing details
+Book Management (Member 2 – Madelo)
 
-No screenshots are fabricated or included as substitutes; capture them from your own running application.
+<img width="1309" height="884" alt="Screenshot 2026-11-30 114650" src="https://github.com/user-attachments/assets/3c987651-a4da-458d-b29f-a4dde6515879" />
+
+The Books page lists all book records in a table with Title, Author, ISBN, and Available copies (available / total, for example 4 / 5). A search box filters by title, author, or ISBN, with Search and Clear buttons. Each row has View, Edit, and Delete actions, and the + Add Book button opens the create form. Delete is restricted to Admin users.
+
+Borrowing Management (Member 3 – Pamisa)
+
+<img width="1301" height="908" alt="Screenshot 2026-11-30 114703" src="https://github.com/user-attachments/assets/0be83355-135b-4724-aa15-54be38f0cffc" />
+
+The Borrowings page lists every borrowing transaction with the Borrower, Book, Borrowed date, Due date, and a color-coded Status badge (yellow for Borrowed, green for Returned). A search box filters by borrower or book. Each row has View, Edit, and Delete actions, and the + Record Borrowing button opens the form where the book is chosen from a dropdown.
 
 ## Git Workflow
 
@@ -241,17 +243,17 @@ Check the repository's actual branch list and commit history before final submis
 
 Before presenting, verify these behaviors in the running application:
 
-- [ ] Admin and Staff can log in.
-- [ ] Staff receives a forbidden response when attempting to delete a record.
-- [ ] Admin can delete records.
-- [ ] Book create, view, edit, delete, search, and pagination work.
-- [ ] Borrowing create, view, edit, delete, search, and pagination work.
-- [ ] Creating an active borrowing decreases available copies by one.
-- [ ] Marking an active borrowing as Returned restores one copy.
-- [ ] Changing an active borrowing to a different book updates both books' stock correctly.
-- [ ] An unavailable replacement book is rejected without changing either book's stock or the borrowing record.
-- [ ] Deleting an active borrowing restores one copy.
-- [ ] Running the seeder repeatedly does not duplicate the 10 sample borrowing records.
+- [/] Admin and Staff can log in.
+- [/] Staff receives a forbidden response when attempting to delete a record.
+- [/] Admin can delete records.
+- [/] Book create, view, edit, delete, search, and pagination work.
+- [/] Borrowing create, view, edit, delete, search, and pagination work.
+- [/] Creating an active borrowing decreases available copies by one.
+- [/] Marking an active borrowing as Returned restores one copy.
+- [/] Changing an active borrowing to a different book updates both books' stock correctly.
+- [/] An unavailable replacement book is rejected without changing either book's stock or the borrowing record.
+- [/] Deleting an active borrowing restores one copy.
+- [/] Running the seeder repeatedly does not duplicate the 10 sample borrowing records.
 
 ## Security Notes
 
@@ -259,10 +261,6 @@ Before presenting, verify these behaviors in the running application:
 - Use `.env.example` as the configuration template.
 - Change default demo passwords before deploying or publicly sharing the system.
 - Keep `APP_DEBUG=false` in production.
-
-## Project Documentation
-
-The separate course documentation must be at least 20 pages on long bond paper (8.5 × 13 inches) and include a title page, table of contents, introduction/system overview, member assignments, ERD, feature screenshots, installation guide, user guide for each module, GitHub repository link and branch summary, and references.
 
 ## License
 
